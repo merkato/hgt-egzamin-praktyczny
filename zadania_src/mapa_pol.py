@@ -1,0 +1,97 @@
+"""Powiązanie kryteriów oceniania z polami druków (do zaznaczania na czerwono sekcji z błędem).
+
+Wzorzec to klucz pola albo jego początek, segmenty rozdzielone kropką:
+  "R2.noclegi.#"        – wszystkie wiersze tabeli (bez pól „razem”); '#' = numer wiersza
+  "R2.noclegi.razem"    – pole „razem” tabeli
+  "R2.transport"        – cała tabela / grupa pól
+  "R1.program.*.data"   – '*' = dowolny segment
+Kryteria R1 (program) są mapowane automatycznie z opisu („Dzień N: …”), chyba że podano je tutaj.
+Wzorzec równy samemu id druku (np. "R1") nie podświetla pól – kryterium dotyczy całości.
+"""
+
+MAPA = {
+    "hgt07-p01-mazury": {
+        "R.2.1": ["R2.noclegi.#"], "R.2.2": ["R2.noclegi.#"], "R.2.3": ["R2.noclegi.razem"],
+        "R.2.4": ["R2.wyzywienie.#"], "R.2.5": ["R2.wyzywienie.#"], "R.2.6": ["R2.wyzywienie.razem"],
+        "R.2.7": ["R2.transport"], "R.2.8": ["R2.bilety.#"], "R.2.9": ["R2.bilety.#"], "R.2.10": ["R2.bilety.#"],
+        "R.2.11": ["R2.bilety.razem"], "R.2.12": ["R2.dodatkowe"], "R.2.13": ["R2.ubezpieczenie"], "R.2.14": ["R2.pilot"],
+        "R.2.15": ["R2.podsumowanie.suma"], "R.2.16": ["R2.podsumowanie.marza", "R2.podsumowanie.vat"],
+        "R.2.17": ["R2.podsumowanie.cena"], "R.2.18": ["R2.podsumowanie.cena_uczen"],
+        "R.3.1": ["R3.dane.zamawiajacy"], "R.3.2": ["R3.dane.przewoznik"], "R.3.3": ["R3.dane.termin", "R3.dane.pasazerowie"],
+        "R.3.4": ["R3.pojazd"], "R.3.5": ["R3.przejazdy.#"], "R.3.6": ["R3.przejazdy.#"], "R.3.7": ["R3.przejazdy.#"],
+        "R.3.8": ["R3.przejazdy.#"], "R.3.9": ["R3.przejazdy.km_razem", "R3.przejazdy.cena"], "R.3.10": ["R3.podpis"],
+        "R.4.1": ["R4.dane"], "R.4.2": ["R4.trasa"], "R.4.3": ["R4.termin.data"], "R.4.4": ["R4.termin.godzina"],
+        "R.4.5": ["R4.bilety.1"], "R.4.6": ["R4.bilety.0", "R4.bilety.2"], "R.4.7": ["R4.platnosc"],
+        "R.4.8": ["R4.koniec.termin_platnosci"], "R.4.9": ["R4.koniec.osoba"],
+        "R.5.1": ["R5.info.nazwa"], "R.5.2": ["R5.info.zbiorka"], "R.5.3": ["R5.info.powrot"], "R.5.4": ["R5.info.zakwaterowanie"],
+        "R.5.5": ["R5.info.swiadczenia"], "R.5.6": ["R5.info.cena"], "R.5.7": ["R5.info.wplata"], "R.5.8": ["R5.info.zabrac"],
+        "R.5.9": ["R5.info.zabrac"], "R.5.10": ["R5.info.kontakt"],
+    },
+    "hgt07-p02-bieszczady": {
+        "R.2.1": ["R2.noclegi.#"], "R.2.2": ["R2.noclegi.#"], "R.2.3": ["R2.noclegi.#"], "R.2.4": ["R2.noclegi.razem"],
+        "R.2.5": ["R2.wyzywienie.#"], "R.2.6": ["R2.wyzywienie.#"], "R.2.7": ["R2.wyzywienie.#"], "R.2.8": ["R2.wyzywienie.#"],
+        "R.2.9": ["R2.wyzywienie.razem"], "R.2.10": ["R2.bilety.#"], "R.2.11": ["R2.bilety.#"], "R.2.12": ["R2.bilety.#"],
+        "R.2.13": ["R2.bilety.razem"], "R.2.14": ["R2.ubezpieczenie"], "R.2.15": ["R2.pilot"],
+        "R.2.16": ["R2.podsumowanie.suma"], "R.2.17": ["R2.podsumowanie.marza", "R2.podsumowanie.vat"],
+        "R.2.18": ["R2.podsumowanie.cena"], "R.2.19": ["R2.podsumowanie.cena_os"],
+        "R.3.1": ["R3.dane.zamawiajacy"], "R.3.2": ["R3.dane.termin", "R3.dane.osoby"], "R.3.3": ["R3.pokoje.1"],
+        "R.3.4": ["R3.pokoje.0"], "R.3.5": ["R3.posilki.0"], "R.3.6": ["R3.posilki.1"], "R.3.7": ["R3.posilki.2"],
+        "R.3.8": ["R3.dieta"], "R.3.9": ["R3.podpis"],
+        "R.4.1": ["R4.dane"], "R.4.2": ["R4.trasa"], "R.4.3": ["R4.termin"], "R.4.4": ["R4.bilety.1"],
+        "R.4.5": ["R4.bilety.0", "R4.bilety.2"], "R.4.6": ["R4.platnosc"], "R.4.7": ["R4.koniec"],
+        "R.5.1": ["R5.info"], "R.5.2": ["R5.menu.0"], "R.5.3": ["R5.menu.1"], "R.5.4": ["R5.menu.2"], "R.5.5": ["R5.menu.3"],
+        "R.5.6": ["R5.menu"],
+    },
+    "hgt07-p03-krakow": {
+        "R.2.1": ["R2.noclegi.#"], "R.2.2": ["R2.noclegi.#"], "R.2.3": ["R2.noclegi.razem"],
+        "R.2.4": ["R2.wyzywienie.#"], "R.2.5": ["R2.wyzywienie.#"], "R.2.6": ["R2.wyzywienie"],
+        "R.2.7": ["R2.transport.#"], "R.2.8": ["R2.transport.razem"], "R.2.9": ["R2.bilety.#"], "R.2.10": ["R2.bilety"],
+        "R.2.11": ["R2.ubezpieczenie"], "R.2.12": ["R2.pilot"], "R.2.13": ["R2.podsumowanie.suma"],
+        "R.2.14": ["R2.podsumowanie.marza", "R2.podsumowanie.vat"], "R.2.15": ["R2.podsumowanie.cena"],
+        "R.2.16": ["R2.podsumowanie.cena_os"], "R.2.17": ["R2.podsumowanie.cena_eur"],
+        "R.3.1": ["R3.dane.zamawiajacy"], "R.3.2": ["R3.dane.termin", "R3.dane.goscie"], "R.3.3": ["R3.dane.przyjazd"],
+        "R.3.4": ["R3.pokoje.1"], "R.3.5": ["R3.pokoje.0"], "R.3.6": ["R3.posilki.1"], "R.3.7": ["R3.posilki.0"],
+        "R.3.8": ["R3.podpis"],
+        "R.4.1": ["R4.dane"], "R.4.2": ["R4.trasa", "R4.jezyk"], "R.4.3": ["R4.termin"], "R.4.4": ["R4.bilety.0"],
+        "R.4.5": ["R4.bilety.1", "R4.bilety.2"], "R.4.6": ["R4.platnosc"], "R.4.7": ["R4.koniec.termin_platnosci"],
+        "R.4.8": ["R4.koniec.osoba"],
+        "R.5.1": ["R5.strony.organizator"], "R.5.2": ["R5.strony.klient", "R5.strony.data_umowy"],
+        "R.5.3": ["R5.impreza.termin", "R5.impreza.uczestnicy"], "R.5.4": ["R5.impreza.zakwaterowanie"],
+        "R.5.5": ["R5.impreza.wyzywienie"], "R.5.6": ["R5.impreza.transport"], "R.5.7": ["R5.impreza.program"],
+        "R.5.8": ["R5.impreza.opieka", "R5.impreza.ubezpieczenie"], "R.5.9": ["R5.cena.cena"],
+        "R.5.10": ["R5.cena.zaliczka"], "R.5.11": ["R5.cena.reszta", "R5.cena.sposob"],
+    },
+    "hgt07-p04-karpacz": {
+        "R.2.1": ["R2.noclegi.#"], "R.2.2": ["R2.noclegi"], "R.2.3": ["R2.wyzywienie.#"], "R.2.4": ["R2.wyzywienie.#"],
+        "R.2.5": ["R2.wyzywienie.razem"], "R.2.6": ["R2.parking"], "R.2.7": ["R2.bilety.#"], "R.2.8": ["R2.bilety.#"],
+        "R.2.9": ["R2.bilety.#"], "R.2.10": ["R2.bilety.#"], "R.2.11": ["R2.bilety.razem"], "R.2.12": ["R2.kulig"],
+        "R.2.13": ["R2.ubezpieczenie"], "R.2.14": ["R2.pilot"], "R.2.15": ["R2.podsumowanie.suma"],
+        "R.2.16": ["R2.podsumowanie.marza", "R2.podsumowanie.vat"], "R.2.17": ["R2.podsumowanie.cena"],
+        "R.2.18": ["R2.podsumowanie.cena_os"],
+        "R.3.1": ["R3.dane.zamawiajacy"], "R.3.2": ["R3.dane.termin", "R3.dane.goscie"], "R.3.3": ["R3.pokoje.2"],
+        "R.3.4": ["R3.pokoje.0"], "R.3.5": ["R3.posilki.0"], "R.3.6": ["R3.posilki.1"], "R.3.7": ["R3.parking"],
+        "R.3.8": ["R3.podpis"],
+        "R.4.1": ["R4.dane.rezerwujacy"], "R.4.2": ["R4.dane.data", "R4.dane.godzina"], "R.4.3": ["R4.rodzaj"],
+        "R.4.4": ["R4.bilety.0"], "R.4.5": ["R4.bilety.1", "R4.bilety.2", "R4.bilety.3"], "R.4.6": ["R4.platnosc"],
+        "R.4.7": ["R4.koniec"],
+        "R.5.1": ["R5.naglowek.zleceniodawca", "R5.naglowek.pilot"],
+        "R.5.2": ["R5.naglowek.impreza", "R5.naglowek.grupa", "R5.naglowek.klient"],
+        "R.5.3": ["R5.przebieg.rozpoczecie"], "R.5.4": ["R5.przebieg.zakwaterowanie"], "R.5.5": ["R5.przebieg.wyzywienie"],
+        "R.5.6": ["R5.przebieg.przewodnik"], "R.5.7": ["R5.przebieg.kulig"], "R.5.8": ["R5.przebieg.oplaty"],
+        "R.5.9": ["R5.przebieg.kwota"], "R.5.10": ["R5.przebieg.zakonczenie", "R5.podpis"],
+    },
+    "hgt07-p05-bialowieza": {
+        "R.2.1": ["R2.noclegi.#"], "R.2.2": ["R2.noclegi.#"], "R.2.3": ["R2.wyzywienie.#"], "R.2.4": ["R2.wyzywienie.#"],
+        "R.2.5": ["R2.wyzywienie.#"], "R.2.6": ["R2.wyzywienie.razem"], "R.2.7": ["R2.bilety.#"], "R.2.8": ["R2.bilety.#"],
+        "R.2.9": ["R2.bilety.#"], "R.2.10": ["R2.bilety.#"], "R.2.11": ["R2.bilety.razem"], "R.2.12": ["R2.ubezpieczenie"],
+        "R.2.13": ["R2.pilot"], "R.2.14": ["R2.podsumowanie.suma"], "R.2.15": ["R2.podsumowanie.marza", "R2.podsumowanie.vat"],
+        "R.2.16": ["R2.podsumowanie.cena"], "R.2.17": ["R2.podsumowanie.cena_st"],
+        "R.3.1": ["R3.dane.zamawiajacy"], "R.3.2": ["R3.dane.data", "R3.dane.godzina"], "R.3.3": ["R3.dane.osoby"],
+        "R.3.4": ["R3.dane.przewodnicy"], "R.3.5": ["R3.trasa"], "R.3.6": ["R3.bilety"], "R.3.7": ["R3.platnosc"],
+        "R.3.8": ["R3.podpis"],
+        "R.4.1": ["R4.dane.rezerwujacy"], "R.4.2": ["R4.dane.data"], "R.4.3": ["R4.dane.godzina"], "R.4.4": ["R4.bilety"],
+        "R.4.5": ["R4.platnosc"], "R.4.6": ["R4.koniec"],
+        "R.5.1": ["R5.info"], "R.5.2": ["R5.menu.0"], "R.5.3": ["R5.menu.1"], "R.5.4": ["R5.menu.2"], "R.5.5": ["R5.menu.3"],
+        "R.5.6": ["R5.menu.4"], "R.5.7": ["R5.menu"],
+    },
+}

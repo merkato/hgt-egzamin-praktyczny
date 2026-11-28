@@ -1,0 +1,19 @@
+# pliki tworzone podczas budowania – EXE publikujemy w GitHub Releases, nie w repozytorium
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# lokalne ustawienia narzędzi i edytorów
+.claude/
+.vscode/
+.idea/
+
+# dane użytkownika i pliki tymczasowe (na wypadek uruchomienia z HGT_DATA w repozytorium)
+dane*/
+*.log
+Thumbs.db

@@ -1,0 +1,32 @@
+EGZAMIN HGT – TRENING CZĘŚCI PRAKTYCZNEJ · PROGRAM UCZNIA
+========================================================
+Kwalifikacje: HGT.07 Przygotowanie imprez i usług turystycznych,
+              HGT.08 Obsługa klienta oraz rozliczanie imprez i usług turystycznych.
+
+URUCHOMIENIE
+1. Skopiuj plik HGT_Egzamin_Uczen.exe na Pulpit (albo do dowolnego folderu).
+2. Kliknij go dwukrotnie.
+3. Jeśli pojawi się niebieskie okno „System Windows ochronił ten komputer”:
+   kliknij „Więcej informacji”, a potem „Uruchom mimo to” (program nie ma płatnego podpisu cyfrowego).
+4. Program otworzy się w osobnym oknie. Internet nie jest potrzebny.
+
+ROZWIĄZYWANIE ZADANIA
+- Wpisz imię i nazwisko i wybierz zadanie (zadania są pogrupowane według kwalifikacji): „Rozpocznij”.
+- Lewa strona: polecenie i materiały (zakładki u góry). Prawa strona: druki R.1, R.2… do wypełnienia.
+- Przyciski na górze: same materiały / oba panele / same druki.
+- Licznik czasu jest u góry. Wszystko obliczasz sam – program niczego nie podlicza.
+- Program ramowy: w każdym dniu wpisz główne punkty programu, bez godzin.
+- Umowy i pisma: uzupełniasz pola w tekście dokumentu (w miejscu kropek).
+- Odpowiedzi zapisują się automatycznie. Możesz zamknąć program i wrócić: „Kontynuuj”.
+- Na koniec kliknij „Zakończ egzamin”. Po zakończeniu nie można już nic zmieniać.
+
+PRZEKAZANIE PRACY NAUCZYCIELOWI
+- Po zakończeniu kliknij „Zapisz plik dla nauczyciela” (albo później: „Plik dla nauczyciela” przy zadaniu).
+- Plik HGT_..._Imie_Nazwisko_....json pojawi się w folderze Pobrane. Wyślij go nauczycielowi.
+
+NOWE ZADANIA
+- Pakiet zadania (.zip) od nauczyciela wczytasz przyciskiem „Importuj pakiet zadania (.zip)”.
+
+TRYB EGZAMINACYJNY
+- Włącza go nauczyciel (egzamin jednoosobowy, nauczyciel obecny przez cały czas). Program pokazuje wtedy tylko jeden arkusz;
+  po zakończeniu drukuje się wydruk rezultatów. Szczegóły: docs/TRYB_EGZAMINACYJNY.md.

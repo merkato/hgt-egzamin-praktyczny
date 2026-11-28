@@ -1,0 +1,31 @@
+EGZAMIN HGT – PROGRAM NAUCZYCIELA
+================================
+
+HGT_Egzamin_Nauczyciel.exe służy do sprawdzania prac. NIE przekazuj go uczniom – zawiera klucze odpowiedzi.
+Uczniowie dostają osobny program HGT_Egzamin_Uczen.exe (bez kluczy).
+
+URUCHOMIENIE
+Kliknij dwukrotnie HGT_Egzamin_Nauczyciel.exe. Przy ostrzeżeniu Windows: „Więcej informacji” → „Uruchom mimo to”.
+Oba programy mogą działać na jednym komputerze jednocześnie – wtedy prace ucznia widać od razu.
+
+SPRAWDZANIE
+1. „Wczytaj odpowiedzi ucznia (.json)” – wybierz pliki przysłane przez uczniów (można kilka naraz).
+2. Przy pracy kliknij „Oceń”. Po lewej odpowiedź ucznia, po prawej kryteria z kluczem.
+3. Każde kryterium: 1 (spełnia) albo 0 (nie spełnia), opcjonalnie komentarz.
+   Sekcje arkusza powiązane z kryterium za 0 pkt zaznaczają się na czerwono (z numerem kryterium).
+4. Kliknięcie pola w odpowiedzi ucznia – uwaga egzaminatora do konkretnego pola.
+5. Wynik i próg 75% (ZDANY / NIEZDANY) – na górze ekranu.
+
+WYDRUK PO SPRAWDZENIU
+„Wydruk po sprawdzeniu” → imię i nazwisko, klasa, szkoła, podpis → „Utwórz PDF”.
+Zapis: Dokumenty\EgzaminHGT\wydruki\.
+
+NOWE ZADANIA
+- „Edytor arkusza…” – własny arkusz w formularzach (podgląd, sprawdzanie błędów, PDF, pakiet ucznia i nauczyciela);
+  przy zadaniu „Edytuj” – nowy arkusz na bazie istniejącego. Opis: docs/TWORZENIE_ARKUSZA.md.
+- Do programu nauczyciela: „Importuj pakiet zadania (.zip)” – pakiet z kluczem (pakiety_zadan_z_kluczem).
+- Uczniom wysyłaj pakiety z folderu pakiety_dla_ucznia (bez klucza).
+
+TRYB EGZAMINACYJNY (egzamin jednoosobowy)
+W programie UCZNIA: „Tryb egzaminacyjny (dla nauczyciela)…” → pakiet arkusza + kod zakończenia.
+Procedura i lista kontrolna: docs/TRYB_EGZAMINACYJNY.md.
