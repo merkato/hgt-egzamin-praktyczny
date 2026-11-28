@@ -23,6 +23,48 @@ pracę według klucza i drukuje „sprawdzony” arkusz. Program ucznia ma też 
 Oba to pojedyncze pliki EXE (ok. 10 MB): bez instalacji, bez internetu. Okno programu to Microsoft Edge w trybie aplikacji.
 Pliki do pobrania: zakładka **[Releases](https://github.com/merkato/hgt-egzamin-praktyczny/releases)** – wersja **0.1.0** (paczki `HGT_Egzamin_uczen.zip` i `HGT_Egzamin_nauczyciel.zip`). Historia zmian: [CHANGELOG.md](CHANGELOG.md).
 
+## Jak to wygląda
+
+Zrzuty ekranu z wersji 0.1.0 (zdający i dane są fikcyjne).
+
+**Program ucznia – lista zadań.** Zadania pogrupowane według kwalifikacji; przy zadaniu podejścia zakończone i w toku.
+
+![Program ucznia – lista zadań](docs/img/01_uczen_zadania.png)
+
+**Praca z arkuszem.** Po lewej polecenie i materiały źródłowe, po prawej druki do wypełnienia. Czas biegnie, odpowiedzi zapisują się
+automatycznie, a wszystkie wartości kalkulacji uczeń oblicza sam.
+
+![Praca z arkuszem – materiały i kalkulacja](docs/img/02_uczen_arkusz.png)
+
+**HGT.08 – dokument z lukami i materiał obcojęzyczny.** Umowa o udział w imprezie do uzupełnienia, obok oferta hotelu po hiszpańsku.
+
+![HGT.08 – umowa z lukami i materiał po hiszpańsku](docs/img/03_uczen_hgt08_luki.png)
+
+**Program nauczyciela – prace do sprawdzenia.**
+
+![Program nauczyciela – lista prac](docs/img/04_nauczyciel_prace.png)
+
+**Ocenianie według klucza.** Kryteria 1/0 z komentarzem, uwagi do pojedynczych pól; kryterium za 0 pkt zaznacza na czerwono sekcję druku, której dotyczy.
+
+![Ocenianie – kryteria, uwagi i czerwone sekcje](docs/img/05_nauczyciel_ocena.png)
+
+**Wydruk po sprawdzeniu (PDF).** Odpowiedzi „długopisem”, uwagi egzaminatora „odręcznie” na czerwono, sekcje z błędami zaznaczone.
+
+<img src="docs/img/06_wydruk_po_sprawdzeniu.png" alt="Wydruk arkusza po sprawdzeniu" width="640">
+
+**Edytor arkusza.** Materiały, druki i kryteria oceniania w formularzach, podgląd na żywo i sprawdzanie błędów; eksport pakietu
+dla nauczyciela, dla ucznia albo w wariancie „tylko druki”.
+
+![Edytor arkusza – dokument z lukami i podgląd](docs/img/07_edytor_arkusza.png)
+
+**Tryb egzaminacyjny (egzamin jednoosobowy).** Jeden arkusz wgrany przez nauczyciela, stały pasek trybu, brak dostępu do innych zadań.
+
+![Tryb egzaminacyjny – ekran startowy](docs/img/08_tryb_egzaminacyjny_start.png)
+
+![Tryb egzaminacyjny – program ramowy](docs/img/09_tryb_egzaminacyjny_arkusz.png)
+
+Zrzuty można odtworzyć poleceniem `python tools\zrzuty_ekranu.py` (po `python tools\build_zadania.py --bez-pdf`).
+
 ## Zadania
 
 | Zadanie | Temat | Rezultaty | Kryteria |
@@ -65,9 +107,10 @@ po zakończeniu drukuje się wydruk rezultatów z sumą kontrolną, a ocenianie 
 ```
 app/                serwer (server.py) i interfejs (web/: index.html, app.js, edytor.js, render.js, style.css)
 zadania_src/        zadania jako moduły Pythona: hgt07/zNN_*.py, hgt08/zNN_*.py; common.py – wspólne funkcje; mapa_pol.py
-tools/              build_zadania.py (pakiety + PDF), build_all.py (zadania + EXE + paczki), raport_odpowiedzi.py
+tools/              build_zadania.py (pakiety + PDF), build_all.py (zadania + EXE + paczki), raport_odpowiedzi.py,
+                    zrzuty_ekranu.py (ilustracje do README, dane demonstracyjne w tools/demo/)
 tests/              testy automatyczne (pytest)
-docs/               dokumentacja i instrukcje
+docs/               dokumentacja i instrukcje; docs/img/ – zrzuty ekranu
 build/, dist/       pliki tworzone podczas budowania (poza repozytorium)
 ```
 
@@ -88,7 +131,7 @@ i uruchom `python app\server.py` (uczeń: http://127.0.0.1:47807, nauczyciel: ht
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python toolsuild_zadania.py --bez-pdf
+python tools\build_zadania.py --bez-pdf
 python -m pytest
 ```
 
