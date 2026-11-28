@@ -21,7 +21,7 @@ pracę według klucza i drukuje „sprawdzony” arkusz. Program ucznia ma też 
 | `HGT_Egzamin_Nauczyciel.exe` | nauczyciel | wczytywanie odpowiedzi uczniów, ocenianie według klucza, czerwone zaznaczanie sekcji za 0 pkt, uwagi do pól, wydruk „po sprawdzeniu”, **edytor arkusza** |
 
 Oba to pojedyncze pliki EXE (ok. 10 MB): bez instalacji, bez internetu. Okno programu to Microsoft Edge w trybie aplikacji.
-Pliki do pobrania: zakładka **[Releases](https://github.com/merkato/hgt-egzamin-praktyczny/releases)** – wersja **0.1.0** (paczki `HGT_Egzamin_uczen.zip` i `HGT_Egzamin_nauczyciel.zip`). Historia zmian: [CHANGELOG.md](CHANGELOG.md).
+Pliki do pobrania: zakładka **[Releases](https://github.com/merkato/hgt-egzamin-praktyczny/releases)** – wersja **0.1.1** (paczki `HGT_Egzamin_uczen.zip` i `HGT_Egzamin_nauczyciel.zip`). Historia zmian: [CHANGELOG.md](CHANGELOG.md).
 
 ## Jak to wygląda
 

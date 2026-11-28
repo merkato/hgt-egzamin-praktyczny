@@ -1,6 +1,6 @@
 # Analiza i plan rozwoju – Egzamin HGT
 
-Stan na: listopad 2026, wersja **0.1.0**. Dokument opisuje kierunki rozwoju programu do ćwiczenia części praktycznej egzaminu zawodowego
+Stan na: listopad 2026, wersja **0.1.1**. Dokument opisuje kierunki rozwoju programu do ćwiczenia części praktycznej egzaminu zawodowego
 w kwalifikacjach z obszaru HGT (turystyka), tryb egzaminacyjny oraz publikację w GitHub.
 
 > **Niezależność od CKE.** Program nie jest w żaden sposób związany z Centralną Komisją Egzaminacyjną (CKE) ani z okręgowymi komisjami

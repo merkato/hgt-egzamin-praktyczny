@@ -1,5 +1,16 @@
 # Historia zmian
 
+## 0.1.1 – 2026-11-28
+
+Poprawka wydruku PDF.
+
+- Naprawiony błąd „Edge nie utworzył pliku PDF” przy wydruku po sprawdzeniu i wydruku egzaminacyjnym. Wszystkie wydruki
+  korzystały z jednego profilu Edge; gdy z wcześniejszego wydruku pozostał w tle proces Edge, kolejny wydruk kończył się błędem.
+  Teraz każdy wydruk ma własny, tymczasowy profil, Edge jest zamykany razem z procesami potomnymi, nieudany wydruk jest
+  ponawiany automatycznie, a szczegóły błędu trafiają do `log.txt`.
+- Test automatyczny tworzący prawdziwy PDF (dwa wydruki z rzędu); testy przerywają się, gdy port programu jest zajęty.
+- README: ilustracje w różnych trybach programu.
+
 ## 0.1.0 – 2026-11-28
 
 Pierwsze publiczne wydanie.

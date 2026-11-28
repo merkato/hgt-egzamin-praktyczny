@@ -51,6 +51,11 @@ class Klient:
 
 
 def _serwer(tryb, port, dane, pakiety):
+    try:                                   # zajęty port = testy trafiłyby do innego, już działającego programu
+        with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+            pytest.exit(f"Port {port} jest zajęty przez inny program HGT – zamknij go przed uruchomieniem testów.", returncode=3)
+    except OSError:
+        pass
     env = dict(os.environ, HGT_NO_WINDOW="1", HGT_TRYB=tryb, HGT_DATA=str(dane), PYTHONIOENCODING="utf-8")
     proc = subprocess.Popen([sys.executable, str(ROOT / "app" / "server.py")], env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

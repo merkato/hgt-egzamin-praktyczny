@@ -625,6 +625,63 @@ def otworz_okno(url):
     return None
 
 
+_DRUK_LOCK = threading.Lock()
+
+
+def _zabij_drzewo(proc):
+    """Zamyka Edge razem z procesami potomnymi – pozostawione procesy blokowałyby profil kolejnego wydruku."""
+    if proc.poll() is not None:
+        return
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    else:
+        proc.kill()
+    try:
+        proc.wait(5)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def _edge_pdf(edge, src: Path, tmp: Path):
+    """Jedno uruchomienie Edge headless --print-to-pdf z osobnym, tymczasowym profilem (żaden inny proces Edge go nie trzyma).
+    Zwraca (kod wyjścia albo None, czas w sekundach)."""
+    import tempfile
+    for stary in Path(tempfile.gettempdir()).glob("hgt-druk-*"):     # profile, których Edge nie zwolnił przy poprzednich wydrukach
+        try:
+            if time.time() - stary.stat().st_mtime > 600:
+                shutil.rmtree(stary, ignore_errors=True)
+        except OSError:
+            pass
+    profil = Path(tempfile.mkdtemp(prefix="hgt-druk-"))
+    start = time.time()
+    try:
+        tmp.unlink(missing_ok=True)
+        proc = subprocess.Popen([edge, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--run-all-compositor-stages-before-draw",
+                                 "--virtual-time-budget=5000", f"--user-data-dir={profil}", "--no-first-run", "--no-default-browser-check",
+                                 "--disable-extensions", "--disable-sync", f"--print-to-pdf={tmp}", src.as_uri()],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        # Edge bywa, że nie kończy się od razu po zapisaniu PDF – czekamy na proces ALBO na gotowy plik o stałym rozmiarze
+        koniec, rozmiar, stabilny = time.time() + 120, -1, 0
+        while time.time() < koniec and proc.poll() is None:
+            time.sleep(0.5)
+            r = tmp.stat().st_size if tmp.exists() else -1
+            stabilny = stabilny + 1 if r > 1000 and r == rozmiar else 0
+            rozmiar = r
+            if stabilny >= 4:
+                break
+        kod = proc.poll()
+        _zabij_drzewo(proc)
+        return kod, time.time() - start
+    finally:
+        for _ in range(10):              # profil bywa chwilę zablokowany po zamknięciu Edge
+            shutil.rmtree(profil, ignore_errors=True)
+            if not profil.exists():
+                break
+            time.sleep(0.3)
+
+
 def drukuj_wydruk(dane: dict, stem: str, wywolanie="HGT.wydruk(D.z,D.k,D.a,D.o,D.opc)", klasa=None) -> Path:
     """PDF z HTML (render.js + style.css + dane) przez Edge headless.
     Domyślnie: wydruk po sprawdzeniu (program nauczyciela); tryb egzaminacyjny: HGT.wydrukEgzaminacyjny."""
@@ -643,27 +700,15 @@ def drukuj_wydruk(dane: dict, stem: str, wywolanie="HGT.wydruk(D.z,D.k,D.a,D.o,D
     src = out / f"_{stem}.html"
     tmp = out / f"_{stem}.pdf"
     src.write_text(html, encoding="utf-8")
-    profil = Path(os.environ.get("LOCALAPPDATA", str(DATA))) / APP_NAME / "edge-druk"
     try:
-        tmp.unlink(missing_ok=True)
-        proc = subprocess.Popen([edge, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--run-all-compositor-stages-before-draw",
-                                 "--virtual-time-budget=5000", f"--user-data-dir={profil}", "--no-first-run", f"--print-to-pdf={tmp}", src.as_uri()],
-                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        # Edge bywa, że nie kończy się od razu po zapisaniu PDF – czekamy na proces ALBO na gotowy plik o stałym rozmiarze
-        koniec, rozmiar, stabilny = time.time() + 120, -1, 0
-        while time.time() < koniec and proc.poll() is None:
-            time.sleep(0.5)
-            r = tmp.stat().st_size if tmp.exists() else -1
-            stabilny = stabilny + 1 if r > 1000 and r == rozmiar else 0
-            rozmiar = r
-            if stabilny >= 4:
-                break
-        if proc.poll() is None:
-            proc.kill()
-            time.sleep(0.5)
-        if not tmp.exists() or tmp.stat().st_size < 1000:
-            raise RuntimeError("Edge nie utworzył pliku PDF.")
+        with _DRUK_LOCK:                 # jeden wydruk naraz
+            for proba in (1, 2):         # druga próba z nowym profilem, gdyby pierwsza się nie udała
+                kod, czas = _edge_pdf(edge, src, tmp)
+                if tmp.exists() and tmp.stat().st_size >= 1000:
+                    break
+                log(f"Edge nie utworzył PDF (próba {proba}, kod wyjścia {kod}, {czas:.1f} s)")
+            else:
+                raise RuntimeError("Edge nie utworzył pliku PDF. Zamknij inne wydruki i spróbuj ponownie; szczegóły w log.txt.")
         cel = out / f"{stem}.pdf"
         try:
             os.replace(tmp, cel)

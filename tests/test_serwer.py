@@ -119,3 +119,26 @@ def test_tylko_localhost(uczen):
         assert False, "żądanie z innym nagłówkiem Host powinno być odrzucone"
     except urllib.error.HTTPError as e:
         assert e.code == 403
+
+
+def test_wydruk_po_sprawdzeniu_pdf(nauczyciel):
+    """Prawdziwy wydruk PDF przez Edge headless (tymczasowy profil, zamykanie całego drzewa procesów) – dwa razy z rzędu."""
+    import shutil
+    from pathlib import Path
+    import pytest
+    if not any(Path(p).exists() for p in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                                          r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")) and not shutil.which("msedge"):
+        pytest.skip("brak Microsoft Edge")
+    zid, pid = "hgt07-p02-bieszczady", "2027-05-11T09-00-00"
+    a = {"format": "hgt-odpowiedz/1", "zadanie_id": zid, "podejscie_id": pid, "uczen": "Test",
+         "rozpoczeto": "2027-05-11T07:00:00Z", "zakonczono": "2027-05-11T09:00:00Z", "czas_s": 7200,
+         "odpowiedzi": {"R1.program.d1.0.czas": "8:00", "R1.program.d1.0.opis": "Zbiórka"}}
+    assert nauczyciel.post("/api/import-odpowiedzi", a)[0] == 200
+    assert nauczyciel.put(f"/api/ocena/{zid}/{pid}", {"format": "hgt-ocena/1", "punkty": {"R.1.1": 0}, "komentarze": {"R.1.1": "brak"},
+                                                       "uwagi_pola": {"R1.program.d1.0.czas": "za wcześnie"}})[0] == 200
+    opc = {"imie_nazwisko": "Test", "klasa": "", "szkola": "", "egzaminator": "", "materialy": True, "karta": True, "pismo": True}
+    for _ in range(2):                                   # drugi wydruk nie może trafić na zablokowany profil Edge
+        s, r = nauczyciel.post(f"/api/wydruk/{zid}/{pid}", opc)
+        assert s == 200, r
+        pdf = Path(r["plik"])
+        assert pdf.read_bytes()[:5] == b"%PDF-" and pdf.stat().st_size > 1000
